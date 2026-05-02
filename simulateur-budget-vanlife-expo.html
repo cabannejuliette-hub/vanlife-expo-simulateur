@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulateur de budget exposant — Vanlife Expo 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --vert: #1D3D2A;
+      --vert-light: #2D5A3D;
+      --or: #E8A020;
+      --or-light: #FAEEDA;
+      --or-dark: #633806;
+      --beige: #F7F3EC;
+      --beige-dark: #EDE8DF;
+      --text: #1A1A1A;
+      --text-soft: #6B6558;
+      --vert-pale: #EAF3DE;
+      --vert-text: #27500A;
+      --border: #DDD8CF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--beige);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--vert);
+      padding: 2rem 1.5rem 1.75rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 70% 50%, rgba(232,160,32,.18) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .header-eyebrow {
+      font-size: 10px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: #8FBD9A;
+      margin-bottom: 10px;
+    }
+    .header-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(22px, 5vw, 32px);
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+    .header-sub {
+      font-size: 13px;
+      color: #8FBD9A;
+      font-weight: 300;
+    }
+    .expocert-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,.1);
+      border: 0.5px solid rgba(255,255,255,.2);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 11px;
+      color: #D4EDD9;
+      margin-top: 14px;
+    }
+    .expocert-badge::before {
+      content: '✓';
+      font-weight: 600;
+      color: #8FBD9A;
+    }
+
+    /* ── SALONS PILLS ── */
+    .salons-row {
+      background: var(--vert-light);
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      flex-wrap: wrap;
+    }
+    .salon-pill {
+      font-size: 11px;
+      color: #D4EDD9;
+      border: 0.5px solid rgba(255,255,255,.2);
+      border-radius: 20px;
+      padding: 4px 12px;
+    }
+
+    /* ── MAIN LAYOUT ── */
+    main {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 1.75rem 1rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ── SECTION TITLE ── */
+    .sec-label {
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      margin-bottom: 1rem;
+    }
+
+    /* ── CARDS ── */
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 1.5rem;
+      border: 0.5px solid var(--border);
+    }
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 1.25rem;
+    }
+
+    /* ── FORMATS STAND ── */
+    .formats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+    .format-btn {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 12px;
+      cursor: pointer;
+      background: var(--beige);
+      transition: all .2s;
+      text-align: left;
+      position: relative;
+    }
+    .format-btn:hover { border-color: var(--vert-light); }
+    .format-btn.active {
+      border-color: var(--vert);
+      background: var(--vert-pale);
+    }
+    .format-btn .rec {
+      font-size: 9px;
+      background: var(--vert-pale);
+      color: var(--vert-text);
+      border-radius: 20px;
+      padding: 2px 7px;
+      display: inline-block;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .format-btn.active .rec {
+      background: var(--vert);
+      color: #fff;
+    }
+    .format-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .format-desc {
+      font-size: 11px;
+      color: var(--text-soft);
+      line-height: 1.4;
+    }
+
+    /* ── SLIDER ── */
+    .slider-row {
+      margin-bottom: 1.25rem;
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+    .slider-label {
+      font-size: 13px;
+      color: var(--text-soft);
+    }
+    .slider-val {
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--vert);
+    }
+    input[type=range] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--beige-dark);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--vert);
+      cursor: pointer;
+      border: 3px solid #fff;
+      box-shadow: 0 1px 6px rgba(0,0,0,.25);
+      transition: transform .15s;
+    }
+    input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+    .slider-hints {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+    .slider-hint {
+      font-size: 10px;
+      color: var(--text-soft);
+      text-align: center;
+    }
+    .slider-hint span {
+      display: block;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    /* ── SALONS SELECT ── */
+    .salons-select {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 1.25rem;
+    }
+    .salon-opt {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      background: var(--beige);
+      transition: all .2s;
+    }
+    .salon-opt:hover { border-color: var(--vert-light); }
+    .salon-opt.active {
+      border-color: var(--vert);
+      background: var(--vert-pale);
+    }
+    .salon-opt.best { border-color: var(--or); background: var(--or-light); }
+    .salon-opt.best.active { border-color: var(--or); background: #F5E0C0; }
+    .salon-radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .2s;
+    }
+    .salon-opt.active .salon-radio {
+      border-color: var(--vert);
+      background: var(--vert);
+    }
+    .salon-opt.active .salon-radio::after {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fff;
+    }
+    .salon-opt.best .salon-radio { border-color: var(--or); }
+    .salon-opt.best.active .salon-radio { background: var(--or); border-color: var(--or); }
+    .salon-opt-content { flex: 1; }
+    .salon-opt-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .salon-opt.best .salon-opt-title { color: var(--or-dark); }
+    .salon-opt-desc { font-size: 11px; color: var(--text-soft); }
+    .salon-opt.best .salon-opt-desc { color: #854F0B; }
+    .best-badge {
+      font-size: 9px;
+      background: var(--or);
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 20px;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    /* ── R&Eacute;SULTAT ── */
+    .result-card {
+      background: var(--vert);
+      border-radius: 16px;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .result-card::before {
+      content: '';
+      position: absolute;
+      right: -30px;
+      top: -30px;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.05);
+    }
+    .result-label {
+      font-size: 11px;
+      color: #8FBD9A;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .result-price {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(36px, 8vw, 52px);
+      font-weight: 600;
+      color: #fff;
+      line-height: 1;
+      margin-bottom: 4px;
+      transition: all .3s;
+    }
+    .result-sub {
+      font-size: 12px;
+      color: #8FBD9A;
+      margin-bottom: 1.25rem;
+    }
+    .result-breakdown {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .breakdown-item {
+      background: rgba(255,255,255,.08);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .breakdown-item.discount {
+      background: rgba(232,160,32,.2);
+      border: 0.5px solid rgba(232,160,32,.4);
+    }
+    .breakdown-label {
+      font-size: 10px;
+      color: #8FBD9A;
+      margin-bottom: 4px;
+    }
+    .breakdown-item.discount .breakdown-label { color: #FBBF60; }
+    .breakdown-value {
+      font-size: 14px;
+      font-weight: 500;
+      color: #fff;
+    }
+    .breakdown-item.discount .breakdown-value { color: #E8A020; }
+
+    /* ── OPTIONS ── */
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .option-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: var(--beige);
+      border-radius: 10px;
+      border: 0.5px solid var(--border);
+    }
+    .option-name {
+      font-size: 13px;
+      color: var(--text);
+    }
+    .option-price {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-soft);
+    }
+
+    /* ── CONSEILS ── */
+    .conseils-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .conseil-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--beige);
+      border: 0.5px solid var(--border);
+    }
+    .conseil-row.highlighted {
+      background: var(--vert-pale);
+      border-color: #B0D48C;
+    }
+    .conseil-config { font-size: 12px; color: var(--text-soft); }
+    .conseil-row.highlighted .conseil-config { color: var(--vert-text); }
+    .conseil-dim { font-size: 13px; font-weight: 500; color: var(--text); }
+    .conseil-price { font-size: 13px; font-weight: 500; color: var(--vert); }
+
+    /* ── CTA ── */
+    .cta-block {
+      background: var(--vert);
+      border-radius: 16px;
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+    }
+    .cta-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .cta-sub {
+      font-size: 13px;
+      color: #8FBD9A;
+      margin-bottom: 1.5rem;
+      line-height: 1.6;
+    }
+    .cta-btn {
+      display: inline-block;
+      background: var(--or);
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 13px 28px;
+      border-radius: 10px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: background .2s, transform .15s;
+      margin-bottom: 1rem;
+      width: 100%;
+    }
+    .cta-btn:hover { background: #D4911A; transform: translateY(-1px); }
+    .cta-contact {
+      font-size: 12px;
+      color: #8FBD9A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cta-contact a {
+      color: #D4EDD9;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 1rem;
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-eyebrow">Dossier exposant · Saison 2026</div>
+  <div class="header-title">Simulateur de budget<br>stand exposant</div>
+  <div class="header-sub">Vanlife Expo · Le salon du voyage en v&eacute;hicule am&eacute;nag&eacute;</div>
+  <div class="expocert-badge">Chiffres certifi&eacute;s Expocert</div>
+</header>
+
+<div class="salons-row">
+  <div class="salon-pill">Rennes · 11-12 avril</div>
+  <div class="salon-pill">Grenoble · 9-10 mai</div>
+  <div class="salon-pill">Bordeaux · dates &agrave; venir</div>
+</div>
+
+<main>
+
+  <!-- SIMULATEUR -->
+  <div class="card">
+    <div class="card-title">Configurez votre stand</div>
+
+    <!-- Format -->
+    <div class="sec-label">Format du stand</div>
+    <div class="formats-grid">
+      <div class="format-btn" id="btn-mural" onclick="setFormat('mural')">
+        <div class="format-name">Stand mural</div>
+        <div class="format-desc">Profondeur 3m<br>Dos au mur ou stand voisin</div>
+      </div>
+      <div class="format-btn active" id="btn-ilot" onclick="setFormat('ilot')">
+        <div class="rec">⭐ Recommand&eacute;</div>
+        <div class="format-name">Stand &icirc;lot</div>
+        <div class="format-desc">Profondeur 6m<br>Accessible sur 3 c&ocirc;t&eacute;s</div>
+      </div>
+    </div>
+
+    <!-- Slider surface -->
+    <div class="slider-row">
+      <div class="slider-header">
+        <div class="slider-label">Surface du stand</div>
+        <div class="slider-val" id="surf-display">30 m&sup2;</div>
+      </div>
+      <input type="range" id="surf-slider" min="15" max="120" value="30" step="3" oninput="update()">
+      <div class="slider-hints">
+        <div class="slider-hint">15m&sup2;<span>Sans v&eacute;hicule</span></div>
+        <div class="slider-hint">24m&sup2;<span>1 van</span></div>
+        <div class="slider-hint">48m&sup2;<span>2 vans</span></div>
+        <div class="slider-hint">120m&sup2;<span>Grand stand</span></div>
+      </div>
+    </div>
+
+    <!-- Nb salons -->
+    <div class="sec-label">Nombre de salons</div>
+    <div class="salons-select">
+      <div class="salon-opt" id="opt-1" onclick="setSalons(1)">
+        <div class="salon-radio"></div>
+        <div class="salon-opt-content">
+          <div class="salon-opt-title">1 salon</div>
+          <div class="salon-opt-desc">Tarif plein · 1er arriv&eacute;, 1er plac&eacute;</div>
+        </div>
+      </div>
+      <div class="salon-opt active" id="opt-2" onclick="setSalons(2)">
+        <div class="salon-radio"></div>
+        <div class="salon-opt-content">
+          <div class="salon-opt-title">2 salons — –10%</div>
+          <div class="salon-opt-desc">R&eacute;duction automatique sur l'emplacement</div>
+        </div>
+      </div>
+      <div class="salon-opt best" id="opt-3" onclick="setSalons(3)">
+        <div class="salon-radio"></div>
+        <div class="salon-opt-content">
+          <div class="salon-opt-title">3 salons — pack complet</div>
+          <div class="salon-opt-desc">–10% + frais dossier offerts + interview vid&eacute;o + 10 invitations + plus…</div>
+        </div>
+        <div class="best-badge">Meilleure offre</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- R&Eacute;SULTAT -->
+  <div class="result-card">
+    <div class="result-label">Budget estim&eacute; · emplacement nu · par salon</div>
+    <div class="result-price" id="result-price">2 700 &euro;</div>
+    <div class="result-sub" id="result-sub">HT · hors options · frais dossier 150&euro; HT</div>
+    <div class="result-breakdown">
+      <div class="breakdown-item">
+        <div class="breakdown-label">Surface</div>
+        <div class="breakdown-value" id="bd-surf">30 m&sup2;</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="breakdown-label">Tarif/m&sup2;</div>
+        <div class="breakdown-value" id="bd-rate">50&euro;/m&sup2; HT</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="breakdown-label">Base HT</div>
+        <div class="breakdown-value" id="bd-base">3 000&euro;</div>
+      </div>
+      <div class="breakdown-item discount" id="bd-discount-block">
+        <div class="breakdown-label">Remise fid&eacute;lit&eacute;</div>
+        <div class="breakdown-value" id="bd-discount">–300&euro;</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPTIONS -->
+  <div class="card">
+    <div class="card-title">Options disponibles</div>
+    <div class="options-grid">
+      <div class="option-row">
+        <div class="option-name">Frais de dossier <span style="font-size:11px;color:var(--text-soft)">(accompagnement Capucine)</span></div>
+        <div class="option-price">150&euro; HT</div>
+      </div>
+      <div class="option-row">
+        <div class="option-name">Branchement &eacute;lectrique</div>
+        <div class="option-price">179&euro; HT</div>
+      </div>
+      <div class="option-row">
+        <div class="option-name">Moquette</div>
+        <div class="option-price">15&euro;/m&sup2; HT</div>
+      </div>
+      <div class="option-row" style="border-left: 2px solid var(--vert);">
+        <div class="option-name">Options communication & visibilit&eacute;</div>
+        <div class="option-price" style="color:var(--vert)">Sur devis</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONSEILS SURFACE -->
+  <div class="card">
+    <div class="card-title">Surfaces conseill&eacute;es</div>
+    <div class="conseils-list">
+      <div class="conseil-row" id="c1">
+        <div>
+          <div class="conseil-config">Sans v&eacute;hicule</div>
+          <div class="conseil-dim">3×5m = 15m&sup2;</div>
+        </div>
+        <div class="conseil-price">750&euro; HT</div>
+      </div>
+      <div class="conseil-row" id="c2">
+        <div>
+          <div class="conseil-config">Avec 1 van</div>
+          <div class="conseil-dim">3×8m = 24m&sup2;</div>
+        </div>
+        <div class="conseil-price">1 200&euro; HT</div>
+      </div>
+      <div class="conseil-row" id="c3">
+        <div>
+          <div class="conseil-config">Avec 2 vans (pr&eacute;sentation en L)</div>
+          <div class="conseil-dim">6×8m = 48m&sup2;</div>
+        </div>
+        <div class="conseil-price">2 400&euro; HT</div>
+      </div>
+    </div>
+    <div style="margin-top:1rem;font-size:12px;color:var(--text-soft);line-height:1.6;background:var(--beige);padding:10px 14px;border-radius:10px;">
+      💡 Pensez &agrave; prendre un peu de marge pour ne pas &ecirc;tre trop serr&eacute;. Plusieurs exposants ont sous-estim&eacute; leurs besoins en 2025.
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-block">
+    <div class="cta-title">Pr&ecirc;t &agrave; r&eacute;server votre stand ?</div>
+    <div class="cta-sub">Places limit&eacute;es — 1er arriv&eacute;, 1er plac&eacute;<br>Rennes : jusqu'au 20 d&eacute;c. · Grenoble : jusqu'au 31 jan.</div>
+    <a href="#" class="cta-btn">Cr&eacute;er mon compte et r&eacute;server →</a>
+    <div class="cta-contact">
+      Une question ? Philippe sur WhatsApp —
+      <a href="https://wa.me/33671051079">06 71 05 10 79</a>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  © Vanlife Expo 2026 · vanlife-expo.com · Tarifs HT · Chiffres certifi&eacute;s Expocert
+</footer>
+
+<script>
+  let surface = 30;
+  let salons = 2;
+
+  function setFormat(f) {
+    document.getElementById('btn-mural').classList.toggle('active', f === 'mural');
+    document.getElementById('btn-ilot').classList.toggle('active', f === 'ilot');
+    update();
+  }
+
+  function setSalons(n) {
+    salons = n;
+    [1,2,3].forEach(i => {
+      const el = document.getElementById('opt-' + i);
+      el.classList.toggle('active', i === n);
+    });
+    update();
+  }
+
+  function calcBase(s) {
+    if (s <= 60) return s * 50;
+    return 60 * 50 + (s - 60) * 40;
+  }
+
+  function fmt(n) {
+    return n.toLocaleString('fr-FR') + ' &euro;';
+  }
+
+  function update() {
+    surface = parseInt(document.getElementById('surf-slider').value);
+    document.getElementById('surf-display').textContent = surface + ' m&sup2;';
+
+    const base = calcBase(surface);
+    const rate = surface <= 60 ? 50 : Math.round((base / surface));
+    let final = base;
+    let remise = 0;
+
+    if (salons >= 2) {
+      remise = Math.round(base * 0.1);
+      final = base - remise;
+    }
+
+    // R&eacute;sultat principal
+    document.getElementById('result-price').textContent = fmt(final);
+
+    // Breakdown
+    document.getElementById('bd-surf').textContent = surface + ' m&sup2;';
+    document.getElementById('bd-rate').textContent = surface <= 60 ? '50&euro;/m&sup2; HT' : '50&euro; puis 40&euro;/m&sup2;';
+    document.getElementById('bd-base').textContent = fmt(base);
+
+    const discountBlock = document.getElementById('bd-discount-block');
+    if (remise > 0) {
+      discountBlock.style.display = 'block';
+      document.getElementById('bd-discount').textContent = '–' + fmt(remise);
+    } else {
+      discountBlock.style.display = 'none';
+    }
+
+    // Highlight conseils
+    ['c1','c2','c3'].forEach(id => document.getElementById(id).classList.remove('highlighted'));
+    if (surface <= 18) document.getElementById('c1').classList.add('highlighted');
+    else if (surface <= 30) document.getElementById('c2').classList.add('highlighted');
+    else document.getElementById('c3').classList.add('highlighted');
+  }
+
+  // Init
+  update();
+  document.getElementById('opt-2').classList.add('active');
+</script>
+
+</body>
+</html>
